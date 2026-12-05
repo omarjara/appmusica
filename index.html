@@ -2,18 +2,24 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PrestaJara Música (Offline)</title>
     
+    <!-- Tipografía Poppins -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Íconos FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 (Modales sin bloquear la UI) -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
+        /* 1. Variables Globales y Modo Oscuro Automático */
         :root {
             --bg-color: #ffffff;
             --text-main: #333333;
-            --primary: #356854;
+            --primary: #356854; /* Tu verde característico */
             --border-color: #dddddd;
             --chip-bg: #f5f5f5;
             --topbar-bg: #ffffff;
@@ -43,7 +49,7 @@
             overflow: hidden;
         }
 
-        /* Sidebar */
+        /* 2. Menú Lateral (Sidebar) */
         .sidebar {
             width: 240px;
             background-color: var(--topbar-bg);
@@ -52,6 +58,7 @@
             flex-direction: column;
             z-index: 100;
         }
+
         .logo_container {
             padding: 20px;
             display: flex;
@@ -61,6 +68,7 @@
             color: var(--primary);
             border-bottom: 1px solid var(--border-color);
         }
+
         .menu_item {
             padding: 15px 20px;
             display: flex;
@@ -69,14 +77,16 @@
             cursor: pointer;
             transition: background 0.2s;
         }
+
         .menu_item:hover, .menu_item.activo {
             background-color: var(--active-bg);
             color: var(--primary);
             border-right: 3px solid var(--primary);
         }
+
         .menu_item i { width: 20px; text-align: center; }
 
-        /* Main Content */
+        /* 3. Área de Contenido Principal */
         .main_content {
             flex: 1;
             overflow-y: auto;
@@ -84,34 +94,87 @@
             padding: 20px;
         }
 
-        /* Estilos Buscador */
+        /* 4. Estilos de la Vista Buscador */
+        .titulo_vista {
+            font-weight: 600;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
         .caja_busqueda { display: flex; gap: 12px; margin-bottom: 30px; }
         .caja_busqueda input {
             flex: 1; padding: 14px 20px; border: 1px solid var(--border-color);
-            border-radius: 30px; background-color: var(--bg-color); color: var(--text-main); outline: none;
+            border-radius: 30px; background-color: var(--bg-color); color: var(--text-main); 
+            font-family: 'Poppins', sans-serif; font-size: 16px; outline: none;
+        }
+        .caja_busqueda input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--active-bg);
         }
         .caja_busqueda button {
             background-color: var(--primary); color: #fff; border: none; border-radius: 50%;
             width: 52px; height: 52px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; transition: transform 0.2s;
         }
+        .caja_busqueda button:active { transform: scale(0.92); }
+
         .cuadricula_resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-        .tarjeta_cancion { background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .tarjeta_cancion { 
+            background-color: var(--chip-bg); border: 1px solid var(--border-color); 
+            border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; 
+        }
         .tarjeta_cancion img { width: 100%; height: 140px; object-fit: cover; }
         .tarjeta_cancion .info { padding: 15px; display: flex; flex-direction: column; flex: 1; }
-        .tarjeta_cancion h4 { margin: 0 0 6px 0; font-size: 14px; }
+        .tarjeta_cancion h4 { 
+            margin: 0 0 6px 0; font-size: 14px; display: -webkit-box; 
+            -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; 
+        }
         .tarjeta_cancion p { margin: 0 0 15px 0; font-size: 12px; color: #888; }
-        .btn_accion { background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 10px; border-radius: 25px; cursor: pointer; margin-top: auto; }
+        
+        .btn_accion { 
+            background: transparent; border: 2px solid var(--primary); color: var(--primary); 
+            padding: 10px; border-radius: 25px; cursor: pointer; margin-top: auto; 
+            font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; text-align: center;
+        }
+        .btn_accion:hover { background-color: var(--primary); color: #ffffff; }
 
-        /* Estilos Biblioteca */
-        #vista_biblioteca { display: none; }
-        .reproductor_flotante { background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; margin-bottom: 30px; position: sticky; top: 0; z-index: 10; }
-        audio { width: 100%; outline: none; margin-top: 10px; }
+        /* Skeleton Loaders (animación CSS en lugar de spinners bloqueantes) */
+        .skeleton_box {
+            background-color: var(--chip-bg); border-radius: 16px; height: 280px;
+            animation: latido 1.5s infinite ease-in-out;
+        }
+        @keyframes latido { 0% { opacity: 0.5; } 50% { opacity: 0.8; } 100% { opacity: 0.5; } }
+
+        /* 5. Estilos de la Vista Biblioteca */
+        #vista_biblioteca { display: none; } /* Oculto por defecto */
+        
+        .reproductor_flotante { 
+            background-color: var(--chip-bg); border: 1px solid var(--border-color); 
+            border-radius: 16px; padding: 20px; margin-bottom: 30px; position: sticky; 
+            top: 0; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .reproductor_flotante h3 { margin: 0 0 15px 0; font-size: 14px; color: var(--primary); }
+        audio { width: 100%; outline: none; }
+        
         .lista_canciones { display: flex; flex-direction: column; gap: 10px; }
-        .item_cancion { display: flex; align-items: center; justify-content: space-between; background-color: var(--chip-bg); padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border-color);}
+        .item_cancion { 
+            display: flex; align-items: center; justify-content: space-between; 
+            background-color: var(--bg-color); padding: 15px 20px; 
+            border-radius: 12px; border: 1px solid var(--border-color); transition: background-color 0.2s;
+        }
+        .item_cancion:hover { background-color: var(--chip-bg); }
         .item_cancion h4 { margin: 0 0 5px 0; font-size: 14px; }
         .item_cancion p { margin: 0; font-size: 12px; color: #888; }
-        .btn_play_lista { background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; }
+        
+        .btn_play_lista { 
+            background-color: var(--primary); color: white; border: none; 
+            border-radius: 50%; width: 45px; height: 45px; cursor: pointer; 
+            font-size: 16px; transition: transform 0.2s; 
+        }
+        .btn_play_lista:active { transform: scale(0.9); }
 
+        /* 6. Diseño Responsivo (Móviles) */
         @media (max-width: 768px) {
             body { flex-direction: column; }
             .sidebar { width: 100%; height: 60px; flex-direction: row; }
@@ -124,9 +187,11 @@
 </head>
 <body>
 
-    <!-- SIDEBAR -->
+    <!-- MENÚ LATERAL -->
     <aside class="sidebar">
-        <div class="logo_container"><i class="fas fa-compact-disc"></i><span>App Música</span></div>
+        <div class="logo_container">
+            <i class="fas fa-compact-disc"></i><span>App Música</span>
+        </div>
         <div class="menu_item activo" onclick="cambiarVista(event, 'buscador')">
             <i class="fas fa-search"></i><span>Buscar Música</span>
         </div>
@@ -135,94 +200,122 @@
         </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
+    <!-- CONTENEDOR PRINCIPAL -->
     <main class="main_content">
         
-        <!-- VISTA BUSCADOR -->
+        <!-- MÓDULO 1: BUSCADOR -->
         <div id="vista_buscador">
-            <h2>Buscar Música</h2>
+            <h2 class="titulo_vista">Buscar Música</h2>
             <div class="caja_busqueda">
-                <input type="text" id="input_busqueda" placeholder="Ej. Frijolero Molotov...">
+                <input type="text" id="input_busqueda" placeholder="Ej. Frijolero Molotov..." autocomplete="off">
                 <button onclick="ejecutarBusqueda()"><i class="fas fa-search"></i></button>
             </div>
-            <div id="resultados_buscador" class="cuadricula_resultados"></div>
+            <div id="resultados_buscador" class="cuadricula_resultados">
+                <!-- Resultados se inyectan aquí -->
+            </div>
         </div>
 
-        <!-- VISTA BIBLIOTECA -->
+        <!-- MÓDULO 2: BIBLIOTECA -->
         <div id="vista_biblioteca">
-            <h2>Mi Biblioteca</h2>
+            <h2 class="titulo_vista">Mi Biblioteca</h2>
+            
             <div class="reproductor_flotante">
                 <h3 id="titulo_reproduciendo">Selecciona una canción...</h3>
                 <audio id="reproductor_audio" controls controlsList="nodownload"></audio>
             </div>
-            <div id="contenedor_lista_canciones" class="lista_canciones"></div>
+
+            <div id="contenedor_lista_canciones" class="lista_canciones">
+                <!-- Historial de Sheets se inyecta aquí -->
+            </div>
         </div>
 
     </main>
 
+    <!-- LÓGICA JAVASCRIPT (VANILLA JS) -->
     <script>
         // ========================================================
-        // 1. CONFIGURACIÓN API (AQUÍ VA TU LINK DE APPS SCRIPT)
+        // 1. CONFIGURACIÓN API (Enlace de tu servidor en Apps Script)
         // ========================================================
-        const API_URL = "https://script.google.com/macros/s/AKfycbx-PfHJHCmgOuQvWGwNFcTv_gqtzmmPsbVaWFgFzMHiUINc3fGhVVVXkfSRezRYG36O/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxHbI49U5fK984l-KcY-vfpleQYZbNSiJO1evGBJu-k5tIMz7SgCYSBclI-Lye9yxsa/exec";
 
-        // Memoria Caché de la SPA
-        const estadoSPA = { buscadorCache: {}, bibliotecaCargada: false };
+        // Memoria Caché de la SPA (Evita llamadas redundantes y saltos en la UI)
+        const estadoSPA = {
+            buscadorCache: {},
+            bibliotecaCargada: false
+        };
 
-        // Navegación
+        // Evento ergonómico: Enter para buscar
+        document.getElementById('input_busqueda').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') ejecutarBusqueda();
+        });
+
+        // Controlador de Navegación (Single Page Application)
         function cambiarVista(evento, vista) {
             document.querySelectorAll('.menu_item').forEach(item => item.classList.remove('activo'));
             evento.currentTarget.classList.add('activo');
+            
             document.getElementById('vista_buscador').style.display = 'none';
             document.getElementById('vista_biblioteca').style.display = 'none';
             document.getElementById('vista_' + vista).style.display = 'block';
 
-            if (vista === 'biblioteca') cargarBiblioteca();
+            // Disparar carga automática solo si entra a la biblioteca
+            if (vista === 'biblioteca') {
+                cargarBiblioteca();
+            }
         }
 
         // ========================================================
-        // 2. FUNCIONES DEL BUSCADOR
+        // 2. FUNCIONES DEL BUSCADOR (fetch POST a API)
         // ========================================================
         function ejecutarBusqueda() {
             const termino = document.getElementById('input_busqueda').value.trim();
-            if (!termino) return Swal.fire('Aviso', 'Escribe una canción', 'warning');
-
-            if (estadoSPA.buscadorCache[termino]) {
-                return pintarResultados(estadoSPA.buscadorCache[termino]);
+            if (!termino) {
+                return Swal.fire({ icon: 'warning', title: 'Campo vacío', text: 'Escribe una canción', confirmButtonColor: '#356854' });
             }
 
-            document.getElementById('resultados_buscador').innerHTML = '<p>Buscando en YouTube...</p>';
+            // A. Revisar caché local primero
+            if (estadoSPA.buscadorCache[termino.toLowerCase()]) {
+                return pintarResultados(estadoSPA.buscadorCache[termino.toLowerCase()]);
+            }
 
-            // Petición a tu nueva API
+            // B. Mostrar Skeletons
+            const contenedor = document.getElementById('resultados_buscador');
+            contenedor.innerHTML = Array(5).fill('<div class="skeleton_box"></div>').join('');
+
+            // C. Consumir API externa (Apps Script)
             fetch(API_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Evita bloqueos CORS
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ accion: 'buscar', termino: termino })
             })
             .then(res => res.json())
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
-                estadoSPA.buscadorCache[termino] = datos.resultados;
+                
+                estadoSPA.buscadorCache[termino.toLowerCase()] = datos.resultados;
                 pintarResultados(datos.resultados);
             })
             .catch(error => {
-                Swal.fire('Error', 'Fallo al buscar: ' + error.message, 'error');
-                document.getElementById('resultados_buscador').innerHTML = '';
+                Swal.fire({ icon: 'error', title: 'Fallo de conexión', text: error.message, confirmButtonColor: '#356854' });
+                contenedor.innerHTML = '';
             });
         }
 
         function pintarResultados(resultados) {
             const contenedor = document.getElementById('resultados_buscador');
-            if (resultados.length === 0) return contenedor.innerHTML = '<p>Sin resultados.</p>';
+            if (resultados.length === 0) {
+                contenedor.innerHTML = '<p style="text-align:center; grid-column: 1 / -1;">Sin resultados.</p>';
+                return;
+            }
 
             contenedor.innerHTML = resultados.map(item => `
                 <div class="tarjeta_cancion">
-                    <img src="${item.miniatura}">
+                    <img src="${item.miniatura}" alt="Portada">
                     <div class="info">
                         <h4 title="${item.titulo}">${item.titulo}</h4>
                         <p><i class="fas fa-check-circle" style="color:var(--primary)"></i> ${item.canal}</p>
                         <button class="btn_accion" onclick="descargarCancion('${item.videoId}', '${item.titulo.replace(/'/g, "\\'")}')">
-                            <i class="fas fa-download"></i> Descargar
+                            <i class="fas fa-cloud-download-alt"></i> Descargar a Drive
                         </button>
                     </div>
                 </div>
@@ -231,22 +324,34 @@
 
         function descargarCancion(videoId, titulo) {
             Swal.fire({
-                title: 'Convirtiendo y descargando...', text: 'Por favor espera.',
-                allowOutsideClick: false, didOpen: () => Swal.showLoading()
-            });
+                title: '¿Guardar canción?',
+                html: `Vamos a procesar <b>${titulo}</b>`,
+                icon: 'question', showCancelButton: true, confirmButtonColor: '#356854', cancelButtonColor: '#666',
+                confirmButtonText: 'Procesar', cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Descargando...', html: 'Esto tomará unos segundos.',
+                        allowOutsideClick: false, didOpen: () => Swal.showLoading()
+                    });
 
-            fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ accion: 'descargar', videoId: videoId, titulo: titulo })
-            })
-            .then(res => res.json())
-            .then(datos => {
-                if (datos.error) throw new Error(datos.error);
-                estadoSPA.bibliotecaCargada = false; // Forzar recarga de biblioteca
-                Swal.fire('¡Éxito!', 'Guardada en tu Drive y Base de Datos', 'success');
-            })
-            .catch(error => Swal.fire('Error', 'Fallo al guardar: ' + error.message, 'error'));
+                    fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ accion: 'descargar', videoId: videoId, titulo: titulo })
+                    })
+                    .then(res => res.json())
+                    .then(datos => {
+                        if (datos.error) throw new Error(datos.error);
+                        
+                        estadoSPA.bibliotecaCargada = false; // Forzar recarga de biblioteca para que aparezca la nueva canción
+                        Swal.fire({ icon: 'success', title: '¡Completado!', text: 'Guardada en Drive y Sheets', confirmButtonColor: '#356854' });
+                    })
+                    .catch(error => {
+                        Swal.fire({ icon: 'error', title: 'Fallo al guardar', text: error.message, confirmButtonColor: '#356854' });
+                    });
+                }
+            });
         }
 
         // ========================================================
@@ -254,8 +359,9 @@
         // ========================================================
         function cargarBiblioteca() {
             if (estadoSPA.bibliotecaCargada) return;
+            
             const contenedor = document.getElementById('contenedor_lista_canciones');
-            contenedor.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Cargando música...</p>';
+            contenedor.innerHTML = '<p style="padding: 20px;"><i class="fas fa-spinner fa-spin" style="color:var(--primary)"></i> Cargando tu música desde Sheets...</p>';
 
             fetch(API_URL, {
                 method: 'POST',
@@ -265,13 +371,17 @@
             .then(res => res.json())
             .then(canciones => {
                 estadoSPA.bibliotecaCargada = true;
-                if (canciones.length === 0) return contenedor.innerHTML = '<p>Biblioteca vacía.</p>';
+                
+                if (canciones.length === 0) {
+                    contenedor.innerHTML = '<p style="padding: 20px;">Tu biblioteca está vacía.</p>';
+                    return;
+                }
 
                 contenedor.innerHTML = canciones.map(cancion => `
                     <div class="item_cancion">
                         <div>
                             <h4>${cancion.titulo}</h4>
-                            <p>${cancion.fecha.substring(0, 10)}</p>
+                            <p>Descargada el: ${cancion.fecha.substring(0, 10)}</p>
                         </div>
                         <button class="btn_play_lista" onclick="reproducir('${cancion.urlDrive}', '${cancion.titulo.replace(/'/g, "\\'")}')">
                             <i class="fas fa-play"></i>
@@ -279,7 +389,9 @@
                     </div>
                 `).join('');
             })
-            .catch(error => contenedor.innerHTML = '<p style="color:red;">Error al cargar.</p>');
+            .catch(error => {
+                contenedor.innerHTML = '<p style="color:red; padding: 20px;">Error al cargar la biblioteca.</p>';
+            });
         }
 
         function reproducir(urlDrive, titulo) {
@@ -287,11 +399,35 @@
             const tituloUI = document.getElementById('titulo_reproduciendo');
             
             reproductor.pause();
-            reproductor.src = urlDrive;
-            tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
+            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Conectando con Drive...`;
             
-            // Como ya no estamos en un iframe, el play automático funciona directo!
-            reproductor.play().catch(e => console.log("Requiere clic manual", e));
+            // 1. Extraemos el ID del archivo de la base de datos
+            let idArchivo = urlDrive;
+            if (urlDrive.includes('id=')) {
+                idArchivo = urlDrive.split('id=')[1];
+            }
+
+            // 2. Pedimos el link crudo (getDownloadUrl) a la API
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ accion: 'obtener_stream', urlDrive: idArchivo })
+            })
+            .then(res => res.json())
+            .then(datos => {
+                if (datos.error) throw new Error(datos.error);
+                
+                // 3. Insertamos el link nativo que evade bloqueos CORS
+                reproductor.src = datos.urlDirecta;
+                tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
+                
+                // 4. Arrancamos el audio (Al estar alojados en GitHub, Chrome ya no aplica la política de iframe bloqueado)
+                reproductor.play().catch(e => console.log("Requiere clic manual la primera vez", e));
+            })
+            .catch(error => {
+                tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error al cargar audio`;
+                Swal.fire({ icon: 'error', title: 'Fallo al reproducir', text: error.message, confirmButtonColor: '#356854' });
+            });
         }
     </script>
 </body>
