@@ -11,92 +11,50 @@
 
     <style>
         :root {
-            --bg-color: #ffffff;
-            --text-main: #333333;
-            --primary: #356854;
-            --border-color: #dddddd;
-            --chip-bg: #f5f5f5;
-            --topbar-bg: #ffffff;
-            --active-bg: #e8f0ed;
+            --bg-color: #ffffff; --text-main: #333333; --primary: #356854;
+            --border-color: #dddddd; --chip-bg: #f5f5f5; --topbar-bg: #ffffff; --active-bg: #e8f0ed;
         }
-
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-color: #121212; --text-main: #e0e0e0;
-                --border-color: #333333; --chip-bg: #1e1e1e;
-                --topbar-bg: #1a1a1a; --active-bg: #2a3d34;
+                --bg-color: #121212; --text-main: #e0e0e0; --border-color: #333333;
+                --chip-bg: #1e1e1e; --topbar-bg: #1a1a1a; --active-bg: #2a3d34;
             }
         }
-
-        html, body {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            font-family: 'Poppins', sans-serif; background-color: var(--bg-color);
-            color: var(--text-main); display: flex; overflow: hidden;
-        }
-
-        .sidebar {
-            width: 240px; background-color: var(--topbar-bg); border-right: 1px solid var(--border-color);
-            display: flex; flex-direction: column; z-index: 100;
-        }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Poppins', sans-serif; background-color: var(--bg-color); color: var(--text-main); display: flex; overflow: hidden; }
+        .sidebar { width: 240px; background-color: var(--topbar-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; z-index: 100; }
         .logo_container { padding: 20px; display: flex; align-items: center; gap: 15px; font-weight: 600; color: var(--primary); border-bottom: 1px solid var(--border-color); }
         .menu_item { padding: 15px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: background 0.2s; }
         .menu_item:hover, .menu_item.activo { background-color: var(--active-bg); color: var(--primary); border-right: 3px solid var(--primary); }
         .menu_item i { width: 20px; text-align: center; }
-
         .main_content { flex: 1; overflow-y: auto; background-color: var(--bg-color); padding: 20px; }
-        
         .titulo_vista { font-weight: 600; margin-bottom: 25px; font-size: 24px; }
         .caja_busqueda { display: flex; gap: 12px; margin-bottom: 30px; }
-        .caja_busqueda input {
-            flex: 1; padding: 14px 20px; border: 1px solid var(--border-color); border-radius: 30px; 
-            background-color: var(--bg-color); color: var(--text-main); font-family: 'Poppins', sans-serif; font-size: 16px; outline: none;
-        }
+        .caja_busqueda input { flex: 1; padding: 14px 20px; border: 1px solid var(--border-color); border-radius: 30px; background-color: var(--bg-color); color: var(--text-main); font-family: 'Poppins', sans-serif; font-size: 16px; outline: none; }
         .caja_busqueda input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--active-bg); }
-        .caja_busqueda button {
-            background-color: var(--primary); color: #fff; border: none; border-radius: 50%;
-            width: 52px; height: 52px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px;
-        }
-        
+        .caja_busqueda button { background-color: var(--primary); color: #fff; border: none; border-radius: 50%; width: 52px; height: 52px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; }
         .cuadricula_resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
         .tarjeta_cancion { background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
         .tarjeta_cancion img { width: 100%; height: 140px; object-fit: cover; }
         .tarjeta_cancion .info { padding: 15px; display: flex; flex-direction: column; flex: 1; }
         .tarjeta_cancion h4 { margin: 0 0 6px 0; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .tarjeta_cancion p { margin: 0 0 15px 0; font-size: 12px; color: #888; }
-        .btn_accion { 
-            background: transparent; border: 2px solid var(--primary); color: var(--primary); 
-            padding: 10px; border-radius: 25px; cursor: pointer; margin-top: auto; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; text-align: center;
-        }
+        .btn_accion { background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 10px; border-radius: 25px; cursor: pointer; margin-top: auto; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; text-align: center; }
         .btn_accion:hover { background-color: var(--primary); color: #ffffff; }
-
         .skeleton_box { background-color: var(--chip-bg); border-radius: 16px; height: 280px; animation: latido 1.5s infinite ease-in-out; }
         @keyframes latido { 0% { opacity: 0.5; } 50% { opacity: 0.8; } 100% { opacity: 0.5; } }
-
         #vista_biblioteca { display: none; }
-        .reproductor_flotante { 
-            background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; 
-            padding: 20px; margin-bottom: 30px; position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
+        .reproductor_flotante { background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; margin-bottom: 30px; position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
         .reproductor_flotante h3 { margin: 0 0 15px 0; font-size: 14px; color: var(--primary); }
         audio { width: 100%; outline: none; }
-        
         .lista_canciones { display: flex; flex-direction: column; gap: 10px; }
-        .item_cancion { 
-            display: flex; align-items: center; justify-content: space-between; background-color: var(--bg-color); 
-            padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border-color); transition: background-color 0.2s;
-        }
+        .item_cancion { display: flex; align-items: center; justify-content: space-between; background-color: var(--bg-color); padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border-color); transition: background-color 0.2s; }
         .item_cancion:hover { background-color: var(--chip-bg); }
         .item_cancion h4 { margin: 0 0 5px 0; font-size: 14px; }
         .item_cancion p { margin: 0; font-size: 12px; color: #888; }
         .btn_play_lista { background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 16px; }
-
         @media (max-width: 768px) {
-            body { flex-direction: column; }
-            .sidebar { width: 100%; height: 60px; flex-direction: row; }
-            .logo_container { border-bottom: none; border-right: 1px solid var(--border-color); }
-            .menu_item { flex: 1; justify-content: center; padding: 0; }
-            .menu_item span { display: none; }
-            .menu_item.activo { border-right: none; border-bottom: 3px solid var(--primary); }
+            body { flex-direction: column; } .sidebar { width: 100%; height: 60px; flex-direction: row; } .logo_container { border-bottom: none; border-right: 1px solid var(--border-color); }
+            .menu_item { flex: 1; justify-content: center; padding: 0; } .menu_item span { display: none; } .menu_item.activo { border-right: none; border-bottom: 3px solid var(--primary); }
         }
     </style>
 </head>
@@ -104,12 +62,8 @@
 
     <aside class="sidebar">
         <div class="logo_container"><i class="fas fa-compact-disc"></i><span>App Música</span></div>
-        <div class="menu_item activo" onclick="cambiarVista(event, 'buscador')">
-            <i class="fas fa-search"></i><span>Buscar Música</span>
-        </div>
-        <div class="menu_item" onclick="cambiarVista(event, 'biblioteca')">
-            <i class="fas fa-list"></i><span>Mi Biblioteca</span>
-        </div>
+        <div class="menu_item activo" onclick="cambiarVista(event, 'buscador')"><i class="fas fa-search"></i><span>Buscar Música</span></div>
+        <div class="menu_item" onclick="cambiarVista(event, 'biblioteca')"><i class="fas fa-list"></i><span>Mi Biblioteca</span></div>
     </aside>
 
     <main class="main_content">
@@ -134,37 +88,30 @@
 
     <script>
         // ========================================================
-        // 1. URL DE TU API EN APPS SCRIPT
+        // 1. CONFIGURACIÓN
         // ========================================================
-        const API_URL = "https://script.google.com/macros/s/AKfycbz0fBeqlk-PhgDycE-dIWnx2aWweHDljBoU2x22U8LJRJ2ZfIW_Se0Y5TXyaRgbB9Ee/exec";
-
+        const API_URL = "https://script.google.com/macros/s/AKfycbwCmXiOSb2aejKscL9bDQjAMV76pcIpOa72iM3ERwagJIqsbjyYCNn-mUFbsxcXIYTl/exec";
         const estadoSPA = { buscadorCache: {}, bibliotecaCargada: false };
 
-        document.getElementById('input_busqueda').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') ejecutarBusqueda();
-        });
+        document.getElementById('input_busqueda').addEventListener('keypress', function(e) { if (e.key === 'Enter') ejecutarBusqueda(); });
 
         function cambiarVista(evento, vista) {
             document.querySelectorAll('.menu_item').forEach(item => item.classList.remove('activo'));
             evento.currentTarget.classList.add('activo');
-            
             document.getElementById('vista_buscador').style.display = 'none';
             document.getElementById('vista_biblioteca').style.display = 'none';
             document.getElementById('vista_' + vista).style.display = 'block';
-
             if (vista === 'biblioteca') cargarBiblioteca();
         }
 
         // ========================================================
-        // 2. BUSCADOR Y DESCARGAS
+        // 2. BUSCADOR
         // ========================================================
         function ejecutarBusqueda() {
             const termino = document.getElementById('input_busqueda').value.trim();
             if (!termino) return Swal.fire({ icon: 'warning', title: 'Campo vacío', text: 'Escribe una canción', confirmButtonColor: '#356854' });
 
-            if (estadoSPA.buscadorCache[termino.toLowerCase()]) {
-                return pintarResultados(estadoSPA.buscadorCache[termino.toLowerCase()]);
-            }
+            if (estadoSPA.buscadorCache[termino.toLowerCase()]) return pintarResultados(estadoSPA.buscadorCache[termino.toLowerCase()]);
 
             const contenedor = document.getElementById('resultados_buscador');
             contenedor.innerHTML = Array(5).fill('<div class="skeleton_box"></div>').join('');
@@ -221,7 +168,7 @@
         }
 
         // ========================================================
-        // 3. BIBLIOTECA Y REPRODUCTOR (API NATIVA)
+        // 3. BIBLIOTECA Y REPRODUCTOR BLOB
         // ========================================================
         function cargarBiblioteca() {
             if (estadoSPA.bibliotecaCargada) return;
@@ -249,34 +196,54 @@
             }).catch(error => contenedor.innerHTML = '<p style="color:red; padding: 20px;">Error al cargar.</p>');
         }
 
+        // Función para convertir texto base64 en un archivo real en memoria (Blob)
+        function base64ABlob(base64Data, contentType) {
+            const byteCharacters = atob(base64Data);
+            const byteArrays = [];
+            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+                const slice = byteCharacters.slice(offset, offset + 512);
+                const byteNumbers = new Array(slice.length);
+                for (let i = 0; i < slice.length; i++) {
+                    byteNumbers[i] = slice.charCodeAt(i);
+                }
+                byteArrays.push(new Uint8Array(byteNumbers));
+            }
+            return new Blob(byteArrays, { type: contentType });
+        }
+
         function reproducir(urlDrive, titulo) {
             const reproductor = document.getElementById('reproductor_audio');
             const tituloUI = document.getElementById('titulo_reproduciendo');
             
             reproductor.pause();
-            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Conectando al servidor...`;
+            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Ensamblando audio...`;
             
             let idArchivo = urlDrive;
-            if (urlDrive.includes('id=')) {
-                idArchivo = urlDrive.split('id=')[1];
-            }
+            if (urlDrive.includes('id=')) idArchivo = urlDrive.split('id=')[1];
 
-            // Pedimos el enlace nativo de Google Drive a nuestra API
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ accion: 'obtener_stream', urlDrive: idArchivo })
+                body: JSON.stringify({ accion: 'obtener_base64', urlDrive: idArchivo })
             })
             .then(res => res.json())
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
                 
-                // Inyectamos el enlace directamente al reproductor
-                reproductor.src = datos.urlDirecta;
+                // 1. Convertimos la pista a formato Blob (archivo físico en RAM)
+                const tipoAudio = datos.mimeType || 'audio/mp4';
+                const blob = base64ABlob(datos.base64, tipoAudio);
+                
+                // 2. Creamos una URL local súper segura (blob:https://...)
+                const urlLocal = URL.createObjectURL(blob);
+                
+                // 3. Reproducimos el archivo local (evade bloqueos CORB de Chrome)
+                reproductor.src = urlLocal;
                 tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
                 
-                // Iniciamos la reproducción
-                reproductor.play().catch(e => console.log("Clic manual requerido la primera vez", e));
+                reproductor.play().catch(e => {
+                    console.log("Play bloqueado, pero el archivo ya está listo.", e);
+                });
             })
             .catch(error => {
                 tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error al cargar`;
