@@ -396,7 +396,7 @@
             
             reproductor.pause();
             
-            // Mostrar mensaje de carga (tardará unos 3 a 6 segundos en extraer la pista)
+            // Mostrar mensaje de carga
             tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Descargando pista completa...`;
             
             let idArchivo = urlDrive;
@@ -404,7 +404,7 @@
                 idArchivo = urlDrive.split('id=')[1];
             }
 
-            // Pedimos a la API el archivo convertido en código
+            // Pedimos a la API el archivo convertido en código Base64
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -414,12 +414,20 @@
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
                 
-                // Inyectamos el código directamente en la memoria del reproductor
-                // Esto burla cualquier bloqueo de Google Drive
+                // 1. Inyectamos el código directamente en el reproductor
                 reproductor.src = "data:audio/mp4;base64," + datos.base64;
+                
+                // 2. FORZAMOS la recarga de la metadata del archivo en el navegador
+                reproductor.load();
+                
                 tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
                 
-                reproductor.play().catch(e => console.log("Clic manual requerido", e));
+                // 3. Esperamos a que el navegador confirme que puede reproducir (canplay)
+                reproductor.oncanplay = function() {
+                    reproductor.play().catch(e => console.log("Clic manual requerido", e));
+                    // Limpiamos el evento para evitar bucles
+                    reproductor.oncanplay = null; 
+                };
             })
             .catch(error => {
                 tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error al cargar audio`;
