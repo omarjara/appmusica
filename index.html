@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>App Música Offline</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #F2F2F7;
+    }
+    iframe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- EL TRUCO ESTÁ AQUÍ: allow="autoplay; fullscreen" -->
+  <iframe 
+    src="https://script.google.com/macros/s/AKfycby9Q4Rs5JcxseS27TP5N7fps-ZDRm4xUsM4rRcfOgJDlhr94g-yOpl0twlEubm5mw1H/exec"
+    allow="autoplay; fullscreen"
+    allowfullscreen="true">
+  </iframe>
+
+  <script>
+    window.onload = function() {
+      var iframe = document.querySelector('iframe');
+      if (iframe.requestFullscreen) {
+        iframe.requestFullscreen().catch((err) => {
+          console.error('Error al intentar pantalla completa:', err.message);
+        });
+      }
+    };
+  </script>
+</body>
+</html>
