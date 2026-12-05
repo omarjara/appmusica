@@ -5,21 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PrestaJara Música (Offline)</title>
     
-    <!-- Tipografía Poppins -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    
-    <!-- Íconos FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- SweetAlert2 (Modales sin bloquear la UI) -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
-        /* 1. Variables Globales y Modo Oscuro Automático */
         :root {
             --bg-color: #ffffff;
             --text-main: #333333;
-            --primary: #356854; /* Tu verde corporativo */
+            --primary: #356854;
             --border-color: #dddddd;
             --chip-bg: #f5f5f5;
             --topbar-bg: #ffffff;
@@ -28,153 +22,74 @@
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-color: #121212;
-                --text-main: #e0e0e0;
-                --border-color: #333333;
-                --chip-bg: #1e1e1e;
-                --topbar-bg: #1a1a1a;
-                --active-bg: #2a3d34;
+                --bg-color: #121212; --text-main: #e0e0e0;
+                --border-color: #333333; --chip-bg: #1e1e1e;
+                --topbar-bg: #1a1a1a; --active-bg: #2a3d34;
             }
         }
 
         html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            overflow: hidden;
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Poppins', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); display: flex; overflow: hidden;
         }
 
-        /* 2. Menú Lateral (Sidebar) */
         .sidebar {
-            width: 240px;
-            background-color: var(--topbar-bg);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
+            width: 240px; background-color: var(--topbar-bg); border-right: 1px solid var(--border-color);
+            display: flex; flex-direction: column; z-index: 100;
         }
-
-        .logo_container {
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-weight: 600;
-            color: var(--primary);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .menu_item {
-            padding: 15px 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .menu_item:hover, .menu_item.activo {
-            background-color: var(--active-bg);
-            color: var(--primary);
-            border-right: 3px solid var(--primary);
-        }
-
+        .logo_container { padding: 20px; display: flex; align-items: center; gap: 15px; font-weight: 600; color: var(--primary); border-bottom: 1px solid var(--border-color); }
+        .menu_item { padding: 15px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: background 0.2s; }
+        .menu_item:hover, .menu_item.activo { background-color: var(--active-bg); color: var(--primary); border-right: 3px solid var(--primary); }
         .menu_item i { width: 20px; text-align: center; }
 
-        /* 3. Área de Contenido Principal */
-        .main_content {
-            flex: 1;
-            overflow-y: auto;
-            background-color: var(--bg-color);
-            padding: 20px;
-        }
-
-        /* 4. Estilos de la Vista Buscador */
-        .titulo_vista {
-            font-weight: 600;
-            margin-bottom: 25px;
-            font-size: 24px;
-        }
-
+        .main_content { flex: 1; overflow-y: auto; background-color: var(--bg-color); padding: 20px; }
+        
+        .titulo_vista { font-weight: 600; margin-bottom: 25px; font-size: 24px; }
         .caja_busqueda { display: flex; gap: 12px; margin-bottom: 30px; }
         .caja_busqueda input {
-            flex: 1; padding: 14px 20px; border: 1px solid var(--border-color);
-            border-radius: 30px; background-color: var(--bg-color); color: var(--text-main); 
-            font-family: 'Poppins', sans-serif; font-size: 16px; outline: none;
+            flex: 1; padding: 14px 20px; border: 1px solid var(--border-color); border-radius: 30px; 
+            background-color: var(--bg-color); color: var(--text-main); font-family: 'Poppins', sans-serif; font-size: 16px; outline: none;
         }
-        .caja_busqueda input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--active-bg);
-        }
+        .caja_busqueda input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--active-bg); }
         .caja_busqueda button {
             background-color: var(--primary); color: #fff; border: none; border-radius: 50%;
-            width: 52px; height: 52px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-            font-size: 18px; transition: transform 0.2s;
+            width: 52px; height: 52px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px;
         }
-        .caja_busqueda button:active { transform: scale(0.92); }
-
-        .cuadricula_resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
         
-        .tarjeta_cancion { 
-            background-color: var(--chip-bg); border: 1px solid var(--border-color); 
-            border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; 
-        }
+        .cuadricula_resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .tarjeta_cancion { background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
         .tarjeta_cancion img { width: 100%; height: 140px; object-fit: cover; }
         .tarjeta_cancion .info { padding: 15px; display: flex; flex-direction: column; flex: 1; }
-        .tarjeta_cancion h4 { 
-            margin: 0 0 6px 0; font-size: 14px; display: -webkit-box; 
-            -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; 
-        }
+        .tarjeta_cancion h4 { margin: 0 0 6px 0; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .tarjeta_cancion p { margin: 0 0 15px 0; font-size: 12px; color: #888; }
-        
         .btn_accion { 
             background: transparent; border: 2px solid var(--primary); color: var(--primary); 
-            padding: 10px; border-radius: 25px; cursor: pointer; margin-top: auto; 
-            font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; text-align: center;
+            padding: 10px; border-radius: 25px; cursor: pointer; margin-top: auto; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; text-align: center;
         }
         .btn_accion:hover { background-color: var(--primary); color: #ffffff; }
 
-        /* Skeleton Loaders (animación CSS) */
-        .skeleton_box {
-            background-color: var(--chip-bg); border-radius: 16px; height: 280px;
-            animation: latido 1.5s infinite ease-in-out;
-        }
+        .skeleton_box { background-color: var(--chip-bg); border-radius: 16px; height: 280px; animation: latido 1.5s infinite ease-in-out; }
         @keyframes latido { 0% { opacity: 0.5; } 50% { opacity: 0.8; } 100% { opacity: 0.5; } }
 
-        /* 5. Estilos de la Vista Biblioteca */
         #vista_biblioteca { display: none; }
-        
         .reproductor_flotante { 
-            background-color: var(--chip-bg); border: 1px solid var(--border-color); 
-            border-radius: 16px; padding: 20px; margin-bottom: 30px; position: sticky; 
-            top: 0; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            background-color: var(--chip-bg); border: 1px solid var(--border-color); border-radius: 16px; 
+            padding: 20px; margin-bottom: 30px; position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
         .reproductor_flotante h3 { margin: 0 0 15px 0; font-size: 14px; color: var(--primary); }
         audio { width: 100%; outline: none; }
         
         .lista_canciones { display: flex; flex-direction: column; gap: 10px; }
         .item_cancion { 
-            display: flex; align-items: center; justify-content: space-between; 
-            background-color: var(--bg-color); padding: 15px 20px; 
-            border-radius: 12px; border: 1px solid var(--border-color); transition: background-color 0.2s;
+            display: flex; align-items: center; justify-content: space-between; background-color: var(--bg-color); 
+            padding: 15px 20px; border-radius: 12px; border: 1px solid var(--border-color); transition: background-color 0.2s;
         }
         .item_cancion:hover { background-color: var(--chip-bg); }
         .item_cancion h4 { margin: 0 0 5px 0; font-size: 14px; }
         .item_cancion p { margin: 0; font-size: 12px; color: #888; }
-        
-        .btn_play_lista { 
-            background-color: var(--primary); color: white; border: none; 
-            border-radius: 50%; width: 45px; height: 45px; cursor: pointer; 
-            font-size: 16px; transition: transform 0.2s; 
-        }
-        .btn_play_lista:active { transform: scale(0.9); }
+        .btn_play_lista { background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 16px; }
 
-        /* 6. Diseño Responsivo (Móviles) */
         @media (max-width: 768px) {
             body { flex-direction: column; }
             .sidebar { width: 100%; height: 60px; flex-direction: row; }
@@ -187,11 +102,8 @@
 </head>
 <body>
 
-    <!-- MENÚ LATERAL -->
     <aside class="sidebar">
-        <div class="logo_container">
-            <i class="fas fa-compact-disc"></i><span>App Música</span>
-        </div>
+        <div class="logo_container"><i class="fas fa-compact-disc"></i><span>App Música</span></div>
         <div class="menu_item activo" onclick="cambiarVista(event, 'buscador')">
             <i class="fas fa-search"></i><span>Buscar Música</span>
         </div>
@@ -200,10 +112,7 @@
         </div>
     </aside>
 
-    <!-- CONTENEDOR PRINCIPAL -->
     <main class="main_content">
-        
-        <!-- MÓDULO 1: BUSCADOR -->
         <div id="vista_buscador">
             <h2 class="titulo_vista">Buscar Música</h2>
             <div class="caja_busqueda">
@@ -213,39 +122,28 @@
             <div id="resultados_buscador" class="cuadricula_resultados"></div>
         </div>
 
-        <!-- MÓDULO 2: BIBLIOTECA -->
         <div id="vista_biblioteca">
             <h2 class="titulo_vista">Mi Biblioteca</h2>
-            
             <div class="reproductor_flotante">
                 <h3 id="titulo_reproduciendo">Selecciona una canción...</h3>
                 <audio id="reproductor_audio" controls controlsList="nodownload"></audio>
             </div>
-
             <div id="contenedor_lista_canciones" class="lista_canciones"></div>
         </div>
-
     </main>
 
-    <!-- LÓGICA JAVASCRIPT (VANILLA JS) -->
     <script>
         // ========================================================
-        // 1. CONFIGURACIÓN API (Enlace de tu servidor en Apps Script)
+        // 1. URL DE TU API EN APPS SCRIPT
         // ========================================================
-        const API_URL = "https://script.google.com/macros/s/AKfycbwpLhghowj9rv6uB63bjRplZTRF6ClY6tkFiXwFchWjYMVtehdP_4CO2uerTV9GOXAb/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxy41V6RwPqHAf5pd4LthjrT6xopd25uA-iIp6wXFhzlHSH4_pnc_7T0T9s_IYx7eJr/exec";
 
-        // Memoria Caché de la SPA
-        const estadoSPA = {
-            buscadorCache: {},
-            bibliotecaCargada: false
-        };
+        const estadoSPA = { buscadorCache: {}, bibliotecaCargada: false };
 
-        // Evento ergonómico: Enter para buscar
         document.getElementById('input_busqueda').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') ejecutarBusqueda();
         });
 
-        // Controlador de Navegación
         function cambiarVista(evento, vista) {
             document.querySelectorAll('.menu_item').forEach(item => item.classList.remove('activo'));
             evento.currentTarget.classList.add('activo');
@@ -254,19 +152,15 @@
             document.getElementById('vista_biblioteca').style.display = 'none';
             document.getElementById('vista_' + vista).style.display = 'block';
 
-            if (vista === 'biblioteca') {
-                cargarBiblioteca();
-            }
+            if (vista === 'biblioteca') cargarBiblioteca();
         }
 
         // ========================================================
-        // 2. FUNCIONES DEL BUSCADOR (fetch POST a API)
+        // 2. BUSCADOR Y DESCARGAS
         // ========================================================
         function ejecutarBusqueda() {
             const termino = document.getElementById('input_busqueda').value.trim();
-            if (!termino) {
-                return Swal.fire({ icon: 'warning', title: 'Campo vacío', text: 'Escribe una canción', confirmButtonColor: '#356854' });
-            }
+            if (!termino) return Swal.fire({ icon: 'warning', title: 'Campo vacío', text: 'Escribe una canción', confirmButtonColor: '#356854' });
 
             if (estadoSPA.buscadorCache[termino.toLowerCase()]) {
                 return pintarResultados(estadoSPA.buscadorCache[termino.toLowerCase()]);
@@ -276,17 +170,13 @@
             contenedor.innerHTML = Array(5).fill('<div class="skeleton_box"></div>').join('');
 
             fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ accion: 'buscar', termino: termino })
-            })
-            .then(res => res.json())
-            .then(datos => {
+            }).then(res => res.json()).then(datos => {
                 if (datos.error) throw new Error(datos.error);
                 estadoSPA.buscadorCache[termino.toLowerCase()] = datos.resultados;
                 pintarResultados(datos.resultados);
-            })
-            .catch(error => {
+            }).catch(error => {
                 Swal.fire({ icon: 'error', title: 'Fallo de conexión', text: error.message, confirmButtonColor: '#356854' });
                 contenedor.innerHTML = '';
             });
@@ -294,10 +184,7 @@
 
         function pintarResultados(resultados) {
             const contenedor = document.getElementById('resultados_buscador');
-            if (resultados.length === 0) {
-                contenedor.innerHTML = '<p style="text-align:center; grid-column: 1 / -1;">Sin resultados.</p>';
-                return;
-            }
+            if (resultados.length === 0) return contenedor.innerHTML = '<p style="text-align:center; grid-column: 1 / -1;">Sin resultados.</p>';
 
             contenedor.innerHTML = resultados.map(item => `
                 <div class="tarjeta_cancion">
@@ -315,57 +202,38 @@
 
         function descargarCancion(videoId, titulo) {
             Swal.fire({
-                title: '¿Guardar canción?',
-                html: `Vamos a procesar <b>${titulo}</b>`,
-                icon: 'question', showCancelButton: true, confirmButtonColor: '#356854', cancelButtonColor: '#666',
-                confirmButtonText: 'Procesar', cancelButtonText: 'Cancelar'
+                title: '¿Guardar canción?', html: `Vamos a procesar <b>${titulo}</b>`,
+                icon: 'question', showCancelButton: true, confirmButtonColor: '#356854', confirmButtonText: 'Procesar'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Descargando...', html: 'Esto tomará unos segundos.',
-                        allowOutsideClick: false, didOpen: () => Swal.showLoading()
-                    });
+                    Swal.fire({ title: 'Descargando...', html: 'Tomará unos segundos.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
                     fetch(API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({ accion: 'descargar', videoId: videoId, titulo: titulo })
-                    })
-                    .then(res => res.json())
-                    .then(datos => {
+                    }).then(res => res.json()).then(datos => {
                         if (datos.error) throw new Error(datos.error);
                         estadoSPA.bibliotecaCargada = false; 
                         Swal.fire({ icon: 'success', title: '¡Completado!', text: 'Guardada en Drive y Sheets', confirmButtonColor: '#356854' });
-                    })
-                    .catch(error => {
-                        Swal.fire({ icon: 'error', title: 'Fallo al guardar', text: error.message, confirmButtonColor: '#356854' });
-                    });
+                    }).catch(error => Swal.fire({ icon: 'error', title: 'Fallo al guardar', text: error.message, confirmButtonColor: '#356854' }));
                 }
             });
         }
 
         // ========================================================
-        // 3. FUNCIONES DE LA BIBLIOTECA Y REPRODUCTOR
+        // 3. BIBLIOTECA Y REPRODUCTOR (API NATIVA)
         // ========================================================
         function cargarBiblioteca() {
             if (estadoSPA.bibliotecaCargada) return;
-            
             const contenedor = document.getElementById('contenedor_lista_canciones');
-            contenedor.innerHTML = '<p style="padding: 20px;"><i class="fas fa-spinner fa-spin" style="color:var(--primary)"></i> Cargando tu música desde Sheets...</p>';
+            contenedor.innerHTML = '<p style="padding: 20px;"><i class="fas fa-spinner fa-spin" style="color:var(--primary)"></i> Cargando tu música...</p>';
 
             fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ accion: 'biblioteca' })
-            })
-            .then(res => res.json())
-            .then(canciones => {
+            }).then(res => res.json()).then(canciones => {
                 estadoSPA.bibliotecaCargada = true;
-                
-                if (canciones.length === 0) {
-                    contenedor.innerHTML = '<p style="padding: 20px;">Tu biblioteca está vacía.</p>';
-                    return;
-                }
+                if (canciones.length === 0) return contenedor.innerHTML = '<p style="padding: 20px;">Tu biblioteca está vacía.</p>';
 
                 contenedor.innerHTML = canciones.map(cancion => `
                     <div class="item_cancion">
@@ -378,25 +246,7 @@
                         </button>
                     </div>
                 `).join('');
-            })
-            .catch(error => {
-                contenedor.innerHTML = '<p style="color:red; padding: 20px;">Error al cargar la biblioteca.</p>';
-            });
-        }
-
-        // --- Convierte el texto gigante de Drive en un archivo físico RAM (Blob) ---
-        function base64ABlob(base64Data, contentType) {
-            const byteCharacters = atob(base64Data);
-            const byteArrays = [];
-            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
-                const slice = byteCharacters.slice(offset, offset + 512);
-                const byteNumbers = new Array(slice.length);
-                for (let i = 0; i < slice.length; i++) {
-                    byteNumbers[i] = slice.charCodeAt(i);
-                }
-                byteArrays.push(new Uint8Array(byteNumbers));
-            }
-            return new Blob(byteArrays, { type: contentType });
+            }).catch(error => contenedor.innerHTML = '<p style="color:red; padding: 20px;">Error al cargar.</p>');
         }
 
         function reproducir(urlDrive, titulo) {
@@ -404,42 +254,33 @@
             const tituloUI = document.getElementById('titulo_reproduciendo');
             
             reproductor.pause();
-            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Descargando y procesando pista...`;
+            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Conectando al servidor...`;
             
             let idArchivo = urlDrive;
             if (urlDrive.includes('id=')) {
                 idArchivo = urlDrive.split('id=')[1];
             }
 
+            // Pedimos el enlace nativo de Google Drive a nuestra API
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ accion: 'obtener_base64', urlDrive: idArchivo })
+                body: JSON.stringify({ accion: 'obtener_stream', urlDrive: idArchivo })
             })
             .then(res => res.json())
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
                 
-                tituloUI.innerHTML = `<i class="fas fa-cogs fa-spin" style="color: var(--primary);"></i> Ensamblando audio...`;
-
-                // 1. Convertir la pista a formato físico Blob
-                const tipoAudio = datos.mimeType || 'audio/mp4';
-                const blob = base64ABlob(datos.base64, tipoAudio);
-                
-                // 2. Crear URL temporal local en la memoria de Chrome
-                const urlLocal = URL.createObjectURL(blob);
-                
-                // 3. Inyectar la URL en el reproductor HTML5 nativo
-                reproductor.src = urlLocal;
+                // Inyectamos el enlace directamente al reproductor
+                reproductor.src = datos.urlDirecta;
                 tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
                 
-                // 4. Iniciar reproducción
+                // Iniciamos la reproducción
                 reproductor.play().catch(e => console.log("Clic manual requerido la primera vez", e));
             })
             .catch(error => {
-                tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error de audio`;
-                Swal.fire('Error', 'No se pudo procesar la pista: ' + error.message, 'error');
-                console.error(error);
+                tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error al cargar`;
+                Swal.fire('Error', 'Fallo de red: ' + error.message, 'error');
             });
         }
     </script>
