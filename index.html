@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App Música Offline</title>
+  <title>PrestaJara AppAbonos</title>
   <style>
+    /* Eliminamos márgenes para que el iframe ocupe el 100% real de la pantalla del celular sin bordes blancos */
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #F2F2F7;
+      background-color: #F2F2F7; /* Fondo a juego con tu app */
     }
     iframe {
       position: fixed;
@@ -24,19 +25,19 @@
   </style>
 </head>
 <body>
-  <!-- EL TRUCO ESTÁ AQUÍ: allow="autoplay; fullscreen" -->
   <iframe 
     src="https://script.google.com/macros/s/AKfycby9Q4Rs5JcxseS27TP5N7fps-ZDRm4xUsM4rRcfOgJDlhr94g-yOpl0twlEubm5mw1H/exec"
-    allow="autoplay; fullscreen"
     allowfullscreen="true">
   </iframe>
 
   <script>
     window.onload = function() {
       var iframe = document.querySelector('iframe');
+      // Nota: Muchos navegadores móviles bloquean el fullscreen automático sin interacción del usuario, 
+      // pero mantenemos tu código original por si el usuario instala la PWA o interactúa.
       if (iframe.requestFullscreen) {
         iframe.requestFullscreen().catch((err) => {
-          console.error('Error al intentar pantalla completa:', err.message);
+          console.error('Error attempting to enable full-screen mode:', err.message);
         });
       }
     };
