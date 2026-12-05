@@ -139,7 +139,7 @@
         }
         .btn_accion:hover { background-color: var(--primary); color: #ffffff; }
 
-        /* Skeleton Loaders (animación CSS en lugar de spinners bloqueantes) */
+        /* Skeleton Loaders (animación CSS) */
         .skeleton_box {
             background-color: var(--chip-bg); border-radius: 16px; height: 280px;
             animation: latido 1.5s infinite ease-in-out;
@@ -236,9 +236,9 @@
         // ========================================================
         // 1. CONFIGURACIÓN API (Enlace de tu servidor en Apps Script)
         // ========================================================
-        const API_URL = "https://script.google.com/macros/s/AKfycbxHbI49U5fK984l-KcY-vfpleQYZbNSiJO1evGBJu-k5tIMz7SgCYSBclI-Lye9yxsa/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwkezTSEeIzQ7hbSCkB209rP0emNHARwPLxT6n_qQEcbguBTrxvYAPjil_Q2F0yUKsm/exec";
 
-        // Memoria Caché de la SPA (Evita llamadas redundantes y saltos en la UI)
+        // Memoria Caché de la SPA
         const estadoSPA = {
             buscadorCache: {},
             bibliotecaCargada: false
@@ -249,7 +249,7 @@
             if (e.key === 'Enter') ejecutarBusqueda();
         });
 
-        // Controlador de Navegación (Single Page Application)
+        // Controlador de Navegación
         function cambiarVista(evento, vista) {
             document.querySelectorAll('.menu_item').forEach(item => item.classList.remove('activo'));
             evento.currentTarget.classList.add('activo');
@@ -258,7 +258,6 @@
             document.getElementById('vista_biblioteca').style.display = 'none';
             document.getElementById('vista_' + vista).style.display = 'block';
 
-            // Disparar carga automática solo si entra a la biblioteca
             if (vista === 'biblioteca') {
                 cargarBiblioteca();
             }
@@ -273,16 +272,13 @@
                 return Swal.fire({ icon: 'warning', title: 'Campo vacío', text: 'Escribe una canción', confirmButtonColor: '#356854' });
             }
 
-            // A. Revisar caché local primero
             if (estadoSPA.buscadorCache[termino.toLowerCase()]) {
                 return pintarResultados(estadoSPA.buscadorCache[termino.toLowerCase()]);
             }
 
-            // B. Mostrar Skeletons
             const contenedor = document.getElementById('resultados_buscador');
             contenedor.innerHTML = Array(5).fill('<div class="skeleton_box"></div>').join('');
 
-            // C. Consumir API externa (Apps Script)
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -344,7 +340,7 @@
                     .then(datos => {
                         if (datos.error) throw new Error(datos.error);
                         
-                        estadoSPA.bibliotecaCargada = false; // Forzar recarga de biblioteca para que aparezca la nueva canción
+                        estadoSPA.bibliotecaCargada = false; 
                         Swal.fire({ icon: 'success', title: '¡Completado!', text: 'Guardada en Drive y Sheets', confirmButtonColor: '#356854' });
                     })
                     .catch(error => {
@@ -399,34 +395,35 @@
             const tituloUI = document.getElementById('titulo_reproduciendo');
             
             reproductor.pause();
-            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Conectando con Drive...`;
             
-            // 1. Extraemos el ID del archivo de la base de datos
+            // Mostrar mensaje de carga (tardará unos 3 a 6 segundos en extraer la pista)
+            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Descargando pista completa...`;
+            
             let idArchivo = urlDrive;
             if (urlDrive.includes('id=')) {
                 idArchivo = urlDrive.split('id=')[1];
             }
 
-            // 2. Pedimos el link crudo (getDownloadUrl) a la API
+            // Pedimos a la API el archivo convertido en código
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ accion: 'obtener_stream', urlDrive: idArchivo })
+                body: JSON.stringify({ accion: 'obtener_base64', urlDrive: idArchivo })
             })
             .then(res => res.json())
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
                 
-                // 3. Insertamos el link nativo que evade bloqueos CORS
-                reproductor.src = datos.urlDirecta;
+                // Inyectamos el código directamente en la memoria del reproductor
+                // Esto burla cualquier bloqueo de Google Drive
+                reproductor.src = "data:audio/mp4;base64," + datos.base64;
                 tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
                 
-                // 4. Arrancamos el audio (Al estar alojados en GitHub, Chrome ya no aplica la política de iframe bloqueado)
-                reproductor.play().catch(e => console.log("Requiere clic manual la primera vez", e));
+                reproductor.play().catch(e => console.log("Clic manual requerido", e));
             })
             .catch(error => {
                 tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error al cargar audio`;
-                Swal.fire({ icon: 'error', title: 'Fallo al reproducir', text: error.message, confirmButtonColor: '#356854' });
+                Swal.fire('Error', 'No se pudo obtener el audio: ' + error.message, 'error');
             });
         }
     </script>
