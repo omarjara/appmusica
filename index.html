@@ -19,7 +19,7 @@
         :root {
             --bg-color: #ffffff;
             --text-main: #333333;
-            --primary: #356854; /* Tu verde característico */
+            --primary: #356854; /* Tu verde corporativo */
             --border-color: #dddddd;
             --chip-bg: #f5f5f5;
             --topbar-bg: #ffffff;
@@ -147,7 +147,7 @@
         @keyframes latido { 0% { opacity: 0.5; } 50% { opacity: 0.8; } 100% { opacity: 0.5; } }
 
         /* 5. Estilos de la Vista Biblioteca */
-        #vista_biblioteca { display: none; } /* Oculto por defecto */
+        #vista_biblioteca { display: none; }
         
         .reproductor_flotante { 
             background-color: var(--chip-bg); border: 1px solid var(--border-color); 
@@ -210,9 +210,7 @@
                 <input type="text" id="input_busqueda" placeholder="Ej. Frijolero Molotov..." autocomplete="off">
                 <button onclick="ejecutarBusqueda()"><i class="fas fa-search"></i></button>
             </div>
-            <div id="resultados_buscador" class="cuadricula_resultados">
-                <!-- Resultados se inyectan aquí -->
-            </div>
+            <div id="resultados_buscador" class="cuadricula_resultados"></div>
         </div>
 
         <!-- MÓDULO 2: BIBLIOTECA -->
@@ -224,9 +222,7 @@
                 <audio id="reproductor_audio" controls controlsList="nodownload"></audio>
             </div>
 
-            <div id="contenedor_lista_canciones" class="lista_canciones">
-                <!-- Historial de Sheets se inyecta aquí -->
-            </div>
+            <div id="contenedor_lista_canciones" class="lista_canciones"></div>
         </div>
 
     </main>
@@ -236,7 +232,7 @@
         // ========================================================
         // 1. CONFIGURACIÓN API (Enlace de tu servidor en Apps Script)
         // ========================================================
-        const API_URL = "https://script.google.com/macros/s/AKfycbwkezTSEeIzQ7hbSCkB209rP0emNHARwPLxT6n_qQEcbguBTrxvYAPjil_Q2F0yUKsm/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwpLhghowj9rv6uB63bjRplZTRF6ClY6tkFiXwFchWjYMVtehdP_4CO2uerTV9GOXAb/exec";
 
         // Memoria Caché de la SPA
         const estadoSPA = {
@@ -287,7 +283,6 @@
             .then(res => res.json())
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
-                
                 estadoSPA.buscadorCache[termino.toLowerCase()] = datos.resultados;
                 pintarResultados(datos.resultados);
             })
@@ -339,7 +334,6 @@
                     .then(res => res.json())
                     .then(datos => {
                         if (datos.error) throw new Error(datos.error);
-                        
                         estadoSPA.bibliotecaCargada = false; 
                         Swal.fire({ icon: 'success', title: '¡Completado!', text: 'Guardada en Drive y Sheets', confirmButtonColor: '#356854' });
                     })
@@ -390,21 +384,33 @@
             });
         }
 
+        // --- Convierte el texto gigante de Drive en un archivo físico RAM (Blob) ---
+        function base64ABlob(base64Data, contentType) {
+            const byteCharacters = atob(base64Data);
+            const byteArrays = [];
+            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+                const slice = byteCharacters.slice(offset, offset + 512);
+                const byteNumbers = new Array(slice.length);
+                for (let i = 0; i < slice.length; i++) {
+                    byteNumbers[i] = slice.charCodeAt(i);
+                }
+                byteArrays.push(new Uint8Array(byteNumbers));
+            }
+            return new Blob(byteArrays, { type: contentType });
+        }
+
         function reproducir(urlDrive, titulo) {
             const reproductor = document.getElementById('reproductor_audio');
             const tituloUI = document.getElementById('titulo_reproduciendo');
             
             reproductor.pause();
-            
-            // Mostrar mensaje de carga
-            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Descargando pista completa...`;
+            tituloUI.innerHTML = `<i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i> Descargando y procesando pista...`;
             
             let idArchivo = urlDrive;
             if (urlDrive.includes('id=')) {
                 idArchivo = urlDrive.split('id=')[1];
             }
 
-            // Pedimos a la API el archivo convertido en código Base64
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -414,24 +420,26 @@
             .then(datos => {
                 if (datos.error) throw new Error(datos.error);
                 
-                // 1. Inyectamos el código directamente en el reproductor
-                reproductor.src = "data:audio/mp4;base64," + datos.base64;
+                tituloUI.innerHTML = `<i class="fas fa-cogs fa-spin" style="color: var(--primary);"></i> Ensamblando audio...`;
+
+                // 1. Convertir la pista a formato físico Blob
+                const tipoAudio = datos.mimeType || 'audio/mp4';
+                const blob = base64ABlob(datos.base64, tipoAudio);
                 
-                // 2. FORZAMOS la recarga de la metadata del archivo en el navegador
-                reproductor.load();
+                // 2. Crear URL temporal local en la memoria de Chrome
+                const urlLocal = URL.createObjectURL(blob);
                 
+                // 3. Inyectar la URL en el reproductor HTML5 nativo
+                reproductor.src = urlLocal;
                 tituloUI.innerHTML = `<i class="fas fa-music"></i> ${titulo}`;
                 
-                // 3. Esperamos a que el navegador confirme que puede reproducir (canplay)
-                reproductor.oncanplay = function() {
-                    reproductor.play().catch(e => console.log("Clic manual requerido", e));
-                    // Limpiamos el evento para evitar bucles
-                    reproductor.oncanplay = null; 
-                };
+                // 4. Iniciar reproducción
+                reproductor.play().catch(e => console.log("Clic manual requerido la primera vez", e));
             })
             .catch(error => {
-                tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error al cargar audio`;
-                Swal.fire('Error', 'No se pudo obtener el audio: ' + error.message, 'error');
+                tituloUI.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: red;"></i> Error de audio`;
+                Swal.fire('Error', 'No se pudo procesar la pista: ' + error.message, 'error');
+                console.error(error);
             });
         }
     </script>
